@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ステータスメーカー</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: sans-serif; text-align: center; background: #f4f4f4; padding: 20px; }
+        .container { max-width: 500px; margin: auto; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        canvas { margin-top: 20px; max-width: 100%; }
+        .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; margin-top: 20px; }
+        label { font-size: 14px; font-weight: bold; }
+        input { width: 100%; }
+        button { margin-top: 20px; padding: 10px 20px; border: none; border-radius: 5px; background: #333; color: white; cursor: pointer; }
+        button:hover { background: #555; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>My Status Maker</h2>
+    
+    <canvas id="statusChart"></canvas>
+
+    <div class="controls">
+        <div><label>議論</label><input type="range" min="1" max="5" value="3" oninput="updateChart()"></div>
+        <div><label>立ち回り</label><input type="range" min="1" max="5" value="3" oninput="updateChart()"></div>
+        <div><label>運</label><input type="range" min="1" max="5" value="3" oninput="updateChart()"></div>
+        <div><label>回線</label><input type="range" min="1" max="5" value="3" oninput="updateChart()"></div>
+        <div><label>なんか(上)</label><input type="range" min="1" max="5" value="3" oninput="updateChart()"></div>
+        <div><label>なんか(下)</label><input type="range" min="1" max="5" value="3" oninput="updateChart()"></div>
+    </div>
+
+    <button onclick="downloadImage()">画像として保存</button>
+</div>
+
+<script>
+    const ctx = document.getElementById('statusChart').getContext('2d');
+    const labels = ['議論', '立ち回り', '運', '回線', '死亡率', 'タスクの上手さ'];
+    
+    let statusChart = new Chart(ctx, {
+        type: 'radar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: '能力値',
+                data: [3, 3, 3, 3, 3, 3],
+                backgroundColor: 'rgba(0, 0, 0, 0.2)',
+                borderColor: 'rgba(0, 0, 0, 1)',
+                borderWidth: 2,
+                pointBackgroundColor: 'rgba(0, 0, 0, 1)'
+            }]
+        },
+        options: {
+            scales: {
+                r: {
+                    min: 0,
+                    max: 5,
+                    ticks: { stepSize: 1, display: false },
+                    grid: { color: '#ccc' },
+                    pointLabels: { font: { size: 14, weight: 'bold' }, color: '#333' }
+                }
+            },
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    function updateChart() {
+        const inputs = document.querySelectorAll('input[type="range"]');
+        const newData = Array.from(inputs).map(input => input.value);
+        statusChart.data.datasets[0].data = newData;
+        statusChart.update();
+    }
+
+    function downloadImage() {
+        const link = document.createElement('a');
+        link.download = 'my-status.png';
+        link.href = document.getElementById('statusChart').toDataURL('image/png');
+        link.click();
+    }
+</script>
+
+</body>
+</html>
